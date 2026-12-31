@@ -61,9 +61,11 @@ else
 fi
 
 echo ":: Installing Flatpaks"
-sudo flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 for app in $(read_list flatpak); do
-    flatpak install --system --noninteractive --or-update flathub "$app" || failed+=("$app")
+    # Any copy counts, or an app would end up installed twice, per user and system.
+    flatpak info "$app" >/dev/null 2>&1 && continue
+    flatpak install --user --noninteractive flathub "$app" || failed+=("$app")
 done
 
 if command -v code >/dev/null; then
